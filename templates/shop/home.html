@@ -2,191 +2,336 @@
 {% block title %}{{ tenant.nom_boutique or tenant.activite }} — Boutique{% endblock %}
 {% block head %}
 <style>
-  /* ── Hero moderne ── */
-  .hero {
-    position:relative;overflow:hidden;border-radius:18px;
-    padding:3rem 2rem;margin-bottom:2rem;text-align:center;
-    background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
-    color:#fff;
-  }
-  .hero::before {
-    content:'';position:absolute;inset:0;
-    background:
-      radial-gradient(circle at 20% 80%,rgba(245,166,35,.18) 0%,transparent 50%),
-      radial-gradient(circle at 80% 20%,rgba(96,165,250,.12) 0%,transparent 45%),
-      radial-gradient(circle at 50% 50%,rgba(168,85,247,.06) 0%,transparent 60%);
-    animation:heroPulse 8s ease-in-out infinite alternate;
-  }
-  @keyframes heroPulse { 0%{opacity:.8}100%{opacity:1} }
-  .hero h1 { position:relative;font-size:1.8rem;font-weight:900;letter-spacing:-.02em;margin-bottom:.4rem; }
-  .hero h1 span { background:linear-gradient(90deg,#f5a623,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
-  .hero p { position:relative;color:#94a3b8;font-size:.92rem;max-width:450px;margin:0 auto; }
+  :root { --k:#111; --k2:#1f1f1f; --soft:#f5f5f4; --line:#a8a29e; }
+  .wrap-sec { margin-bottom:2.5rem; }
+  .sec-head { display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin:0 0 1.1rem;scroll-margin-top:9rem; }
+  .sec-head h2 { font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin:0;color:var(--k); }
+  .sec-head a,.sec-head span { font-size:.84rem;color:#57534e;text-decoration:none; }
+  .sec-head a:hover { color:var(--k);text-decoration:underline; }
 
-  .search-float { max-width:480px;margin:-1.5rem auto 1.75rem;position:relative;z-index:10; }
-  .search-box { display:flex;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.06);overflow:hidden;transition:box-shadow .2s,border-color .2s; }
-  .search-box:focus-within { border-color:var(--accent);box-shadow:0 4px 24px rgba(245,166,35,.12); }
-  .search-box input { flex:1;border:none;outline:none;padding:.75rem 1rem .75rem .85rem;font-size:.88rem;color:#111;background:transparent; }
-  .search-box input::placeholder { color:#9ca3af; }
-  .search-ico { padding:0 .85rem;color:#9ca3af;font-size:1rem;display:flex; }
-  .search-info { text-align:center;margin-top:.5rem;font-size:.78rem;color:var(--muted); }
+  /* ── Recherche tout en haut ── */
+  .search-top { position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);padding:.7rem 0;margin-bottom:1rem;border-bottom:1px solid var(--line); }
+  .search-float { max-width:620px;margin:0 auto; }
+  .search-box { display:flex;align-items:center;background:#fff;border:2px solid var(--k);border-radius:99px;overflow:hidden;transition:box-shadow .2s; }
+  .search-box:focus-within { box-shadow:0 0 0 4px rgba(245,166,35,.28); }
+  .search-ico { padding:0 .4rem 0 1.1rem;color:#78716c;display:flex; }
+  .search-box input { flex:1;border:none;outline:none;padding:.85rem .5rem;font-size:.92rem;color:#111;background:transparent; }
+  .search-btn { border:none;cursor:pointer;margin:.25rem;padding:.6rem 1.3rem;border-radius:99px;background:var(--k);color:#fff;font-weight:600;font-size:.84rem; }
+  .search-info { text-align:center;margin-top:.5rem;font-size:.82rem;color:#57534e; }
 
-  .cats { display:flex;gap:.4rem;overflow-x:auto;margin-bottom:1.75rem;padding:.15rem 0;scrollbar-width:none;justify-content:center; }
+  /* ── Hero : deux panneaux plein cadre ── */
+  .hero { display:grid;grid-template-columns:1.25fr 1fr;gap:.75rem;margin-bottom:1.25rem;min-height:440px; }
+  .panel { position:relative;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--k) center/cover no-repeat;display:flex;align-items:flex-end;color:#fff;isolation:isolate; }
+  .panel::before { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 25%,rgba(0,0,0,.72)); }
+  .panel-in { padding:2rem;max-width:30rem; }
+  .panel h1,.panel h2 { margin:0 0 .5rem;font-weight:900;letter-spacing:-.03em;line-height:1.05; }
+  .panel h1 { font-size:2.6rem; }
+  .panel h2 { font-size:1.7rem; }
+  .panel p { margin:0 0 1.1rem;color:#e7e5e4;font-size:.95rem;line-height:1.55; }
+  .pill { display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.35rem;border-radius:99px;background:#fff;color:var(--k);font-weight:700;font-size:.88rem;text-decoration:none;transition:background .15s,color .15s; }
+  .pill:hover { background:var(--accent);color:#fff; }
+  .pill:focus-visible,.cat-c:focus-visible,.tile:focus-visible,.hrt:focus-visible,.pc a:focus-visible { outline:3px solid var(--accent);outline-offset:2px; }
+  .hero-side { display:grid;grid-template-rows:1fr 1fr;gap:.75rem; }
+  .panel.no-img { background:linear-gradient(135deg,#111,#3f3f46); }
+
+  /* ── Cartes catégories ── */
+  .cgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.9rem; }
+  .ccard { position:relative;display:flex;align-items:flex-end;min-height:260px;padding:1.2rem;border-radius:6px;border:1px solid var(--line);overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(135deg,#111,#3f3f46) center/cover no-repeat;isolation:isolate;transition:transform .25s ease; }
+  .ccard::before { content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.75));transition:background .25s; }
+  .ccard:hover { transform:translateY(-3px); }
+  .ccard:hover::before { background:linear-gradient(180deg,rgba(0,0,0,.1) 10%,rgba(0,0,0,.85)); }
+  .ccard:focus-visible { outline:3px solid var(--accent);outline-offset:2px; }
+  .ccard b { display:block;font-size:1.15rem;font-weight:800;letter-spacing:-.01em; }
+  .ccard span { display:block;font-size:.8rem;color:#e7e5e4;margin:.15rem 0 .6rem; }
+  .ccard em { font-style:normal;font-size:.82rem;font-weight:700; }
+  .back { display:inline-block;margin-bottom:.8rem;font-size:.86rem;color:#44403c;text-decoration:none; }
+  .back:hover { color:var(--k);text-decoration:underline; }
+
+  /* ── Barre de catégories (juste au-dessus des produits) ── */
+  .filterbar { position:sticky;top:3.9rem;z-index:20;display:flex;align-items:center;gap:.8rem;background:rgba(255,255,255,.97);backdrop-filter:blur(6px);padding:.6rem 0;margin-bottom:1.1rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line); }
+  .sort { display:flex;align-items:center;gap:.4rem;flex-shrink:0;font-size:.8rem;color:#57534e; }
+  .sort select { border:1px solid var(--line);border-radius:99px;padding:.45rem .8rem;font-size:.82rem;background:#fff;color:var(--k);cursor:pointer; }
+  .sort select:focus-visible { outline:3px solid var(--accent);outline-offset:2px; }
+  .cats { display:flex;gap:.45rem;overflow-x:auto;flex:1;min-width:0;padding:.2rem 0;scrollbar-width:none;cursor:grab; }
   .cats::-webkit-scrollbar { display:none; }
-  .cat-c { flex-shrink:0;padding:.42rem .95rem;border-radius:99px;font-size:.78rem;font-weight:500;white-space:nowrap;border:1px solid #e2e8f0;color:#6b7280;transition:all .18s ease;cursor:pointer; }
-  .cat-c:hover { border-color:var(--accent);color:var(--accent);transform:translateY(-1px); }
-  .cat-c.on { background:linear-gradient(135deg,var(--accent),#f97316);color:#fff;border-color:transparent;box-shadow:0 2px 10px rgba(245,166,35,.25); }
+  .cat-c { flex-shrink:0;padding:.5rem 1.05rem;border-radius:99px;font-size:.82rem;font-weight:600;white-space:nowrap;border:1px solid var(--line);background:#fff;color:#44403c;text-decoration:none;transition:all .15s; }
+  .cat-c:hover { border-color:var(--k);color:var(--k); }
+  .cat-c.on { background:var(--k);color:#fff;border-color:var(--k); }
 
-  .pgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:1rem; }
-  .pc { position:relative;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #f1f5f9;transition:transform .18s ease,box-shadow .18s ease; }
-  .pc:hover { transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.07); }
-  .pc-img-wrap { position:relative;overflow:hidden; }
-  .pc-img { width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f8fafc;transition:transform .4s ease; }
-  .pc:hover .pc-img { transform:scale(1.04); }
-  .pc-ph { width:100%;aspect-ratio:1;background:#f8fafc;display:flex;align-items:center;justify-content:center;font-size:2.5rem;color:#d1d5db; }
-  .pc-img-wrap::after { content:'';position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.03));pointer-events:none; }
-  .hrt { position:absolute;top:8px;right:8px;z-index:5;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);border:none;display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;backdrop-filter:blur(4px);box-shadow:0 2px 8px rgba(0,0,0,.08);transition:transform .15s ease,background .15s; }
-  .hrt:hover { transform:scale(1.18); }
+  /* ── Aperçu flottant au survol d'une catégorie ── */
+  .fly { position:fixed;z-index:60;width:min(540px,calc(100vw - 20px));background:#fff;border:1px solid #78716c;border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.2);padding:.9rem;display:none; }
+  .fly.show { display:block; }
+  .fly-head { display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem; }
+  .fly-head b { font-size:.95rem; }
+  .fly-head a { font-size:.8rem;color:#44403c; }
+  .fly-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem; }
+  .fly-grid a { text-decoration:none;color:var(--k);font-size:.78rem;line-height:1.3; }
+  .fly-grid img,.fly-grid .fly-ph { width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--line);display:block;margin-bottom:.25rem;background:var(--soft); }
+  .fly-grid small { color:#57534e;font-weight:700; }
+  .fly-empty { font-size:.82rem;color:#57534e;padding:.4rem 0; }
+
+  /* ── Produits ── */
+  .pgrid { display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1.4rem 1rem; }
+  .pc { position:relative; }
+  .pc a { text-decoration:none;color:inherit;display:block; }
+  .pc-img-wrap { position:relative;overflow:hidden;border-radius:6px;border:1px solid var(--line);background:var(--soft);transition:border-color .15s; }
+  .pc-img-wrap:hover { border-color:var(--k); }
+  .pc-img { width:100%;aspect-ratio:4/5;object-fit:cover;display:block;transition:transform .45s ease; }
+  .pc:hover .pc-img { transform:scale(1.045); }
+  .pc.is-out .pc-img { filter:grayscale(1);opacity:.6; }
+  .pc-ph { width:100%;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:#a8a29e; }
+  .quick { position:absolute;left:10px;right:10px;bottom:10px;padding:.6rem;border-radius:99px;background:rgba(255,255,255,.96);color:var(--k);font-size:.8rem;font-weight:700;text-align:center;transform:translateY(140%);transition:transform .25s ease; }
+  .pc:hover .quick,.pc a:focus-visible .quick { transform:none; }
+  .pc-badge { position:absolute;top:10px;left:10px;z-index:4;padding:.25rem .65rem;border-radius:99px;font-size:.7rem;font-weight:700;color:#fff;background:var(--k); }
+  .pc-badge.low { background:#b45309; }
+  .hrt { position:absolute;top:8px;right:8px;z-index:5;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:transform .15s; }
+  .hrt:hover { transform:scale(1.12); }
   .hrt.on { background:#fef2f2;animation:heartPop .3s ease; }
   @keyframes heartPop { 0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)} }
-  .pc-body { padding:.7rem .8rem .8rem; }
-  .pc-name { font-size:.82rem;font-weight:600;line-height:1.3;margin-bottom:.2rem;color:#111827;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden; }
-  .pc-price { font-size:1.02rem;font-weight:800;background:linear-gradient(90deg,var(--accent),#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
-  .pc-cat { font-size:.68rem;color:#9ca3af;margin-top:.15rem; }
-  .pc-stock { font-size:.68rem;margin-top:.2rem;display:flex;align-items:center;gap:.25rem; }
-  .pc-stock.ok{color:#16a34a}.pc-stock.low{color:#f59e0b}.pc-stock.out{color:#dc2626}
-  .dot{width:5px;height:5px;border-radius:50%;display:inline-block}.dot.ok{background:#16a34a}.dot.low{background:#f59e0b}.dot.out{background:#dc2626}
+  .pc-body { padding:.7rem .15rem 0; }
+  .pc-cat { font-size:.72rem;color:#78716c;margin-bottom:.15rem; }
+  .pc-name { font-size:.9rem;font-weight:600;line-height:1.3;color:var(--k);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.3em; }
+  .pc-price { font-size:1.05rem;font-weight:800;color:var(--k);margin-top:.3rem; }
+  .pc-price small { font-size:.7rem;font-weight:600;color:#78716c; }
+  .pc-stock { font-size:.72rem;margin-top:.3rem;display:flex;align-items:center;gap:.3rem; }
+  .pc-stock.ok{color:#15803d}.pc-stock.low{color:#b45309}.pc-stock.out{color:#b91c1c}
+  .dot{width:6px;height:6px;border-radius:50%;display:inline-block}.dot.ok{background:#16a34a}.dot.low{background:#f59e0b}.dot.out{background:#dc2626}
+
+  /* ── Bannière collection ── */
+  .band { position:relative;overflow:hidden;border-radius:6px;border:1px solid var(--line);margin-top:2.5rem;padding:3rem 2rem;background:var(--k) center/cover;color:#fff;text-align:center;isolation:isolate; }
+  .band::before { content:'';position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.55); }
+  .band h2 { font-size:1.9rem;font-weight:900;letter-spacing:-.02em;margin:0 0 .5rem; }
+  .band p { margin:0 0 1.2rem;color:#d6d3d1; }
+
   .empty{text-align:center;padding:4rem 1.5rem;color:var(--muted)}.empty-ico{font-size:3.5rem;margin-bottom:.75rem;opacity:.35}
   .mobile-toggle{display:none;background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--text);padding:.2rem}
 
-  /* ── Cookie Banner ── */
-  .cookie-banner {
-    position:fixed;bottom:0;left:0;right:0;z-index:500;
-    background:#1e1b4b;color:#e2e8f0;
-    padding:.85rem 1.25rem;
-    display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
-    box-shadow:0 -4px 20px rgba(0,0,0,.2);
-    transform:translateY(100%);
-    transition:transform .4s cubic-bezier(.4,0,.2,1);
-  }
+  /* ── Cookies ── */
+  .cookie-banner { position:fixed;bottom:0;left:0;right:0;z-index:500;background:var(--k);color:#e7e5e4;padding:.9rem 1.25rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;transform:translateY(100%);transition:transform .4s cubic-bezier(.4,0,.2,1); }
   .cookie-banner.show { transform:translateY(0); }
-  .cookie-txt { flex:1;min-width:220px;font-size:.8rem;line-height:1.5;color:#cbd5e1; }
-  .cookie-txt a { color:#f5a623;text-decoration:underline; }
-  .cookie-btns { display:flex;gap:.5rem;flex-shrink:0; }
-  .cookie-accept {
-    padding:.45rem 1.1rem;border-radius:8px;border:none;
-    background:linear-gradient(135deg,#f5a623,#f97316);
-    color:#fff;font-weight:700;font-size:.82rem;cursor:pointer;
-    transition:opacity .15s;
-  }
-  .cookie-accept:hover { opacity:.9; }
-  .cookie-refuse {
-    padding:.45rem 1rem;border-radius:8px;
-    border:1px solid #475569;background:transparent;
-    color:#94a3b8;font-size:.82rem;cursor:pointer;
-    transition:border-color .15s,color .15s;
-  }
-  .cookie-refuse:hover { border-color:#94a3b8;color:#e2e8f0; }
+  .cookie-txt { flex:1;min-width:220px;font-size:.82rem;line-height:1.5; }
+  .cookie-btns { display:flex;gap:.5rem; }
+  .cookie-accept { padding:.5rem 1.2rem;border-radius:99px;border:none;background:#fff;color:var(--k);font-weight:700;font-size:.84rem;cursor:pointer; }
+  .cookie-refuse { padding:.5rem 1.1rem;border-radius:99px;border:1px solid #57534e;background:transparent;color:#d6d3d1;font-size:.84rem;cursor:pointer; }
 
+  @media(max-width:860px) {
+    .hero { grid-template-columns:1fr;min-height:0; }
+    .panel { min-height:300px; }
+    .hero-side { grid-template-rows:none;grid-template-columns:1fr 1fr; }
+    .hero-side .panel { min-height:200px; }
+    .panel-in { padding:1.4rem; }
+    .panel h1 { font-size:1.9rem; }
+    .panel h2 { font-size:1.2rem; }
+    .hero-side .panel p { display:none; }
+  }
   @media(max-width:768px) {
     .nav-links{display:none}.mobile-toggle{display:block}
-    .hero{padding:2rem 1.25rem;border-radius:12px;margin-bottom:1.5rem}
-    .hero h1{font-size:1.3rem}.hero p{font-size:.84rem}
-    .search-float{margin-top:-1.25rem;margin-bottom:1.25rem}
-    .search-box{border-radius:10px}.cats{justify-content:flex-start}
-    .pgrid{grid-template-columns:repeat(2,1fr);gap:.7rem}.pc{border-radius:10px}
-    .pc-body{padding:.55rem .65rem .65rem}.pc-name{font-size:.76rem}.pc-price{font-size:.88rem}
-    .hrt{width:30px;height:30px;font-size:.88rem;top:6px;right:6px}
-    main{padding:.7rem}
-    .cookie-banner { padding:.75rem 1rem; }
+    .search-btn { display:none; }
+    .pgrid { grid-template-columns:repeat(2,1fr);gap:1rem .7rem; }
+    .quick { display:none; }
+    .tiles { grid-template-columns:repeat(2,1fr); }
     .cookie-btns { width:100%;justify-content:flex-end; }
+    .fly { display:none !important; }
+    .filterbar { top:3.6rem; }
+    main { padding:.7rem; }
   }
-  @media(max-width:400px) {
-    .pgrid{gap:.5rem}.pc{border-radius:8px}
-    .hrt{width:26px;height:26px;font-size:.78rem;top:4px;right:4px}
-    .pc-body{padding:.45rem .55rem .55rem}.pc-name{font-size:.72rem}.pc-price{font-size:.82rem}
-  }
+  @media(prefers-reduced-motion:reduce) { .pc-img,.quick,.tile,.hrt.on { transition:none;animation:none; } }
 </style>
 {% endblock %}
 
 {% block content %}
+{% set is_resto = (tenant.shop_mode or 'boutique') == 'restaurant' %}
+{% set imgs = (products|selectattr('image_url')|list) %}
+{# Liste complète des produits pour l'aperçu au survol (passer all_products depuis la route si possible) #}
+{% set pool = all_products if all_products is defined else products %}
 
-<div class="search-float">
-  <form method="GET" action="{{ url_for('shop.home', slug=tenant.shop_slug) }}">
-    {% if current_cat %}<input type="hidden" name="cat" value="{{ current_cat }}">{% endif %}
-    <div class="search-box">
-      <span class="search-ico">🔍</span>
-      <input type="text" name="q" placeholder="Rechercher un produit…" value="{{ search_query or '' }}" autocomplete="off">
-    </div>
-  </form>
-  {% if search_query %}
-  <div class="search-info">
-    <strong>{{ products|length }}</strong> résultat(s) pour « {{ search_query }} »
-    <a href="{{ url_for('shop.home', slug=tenant.shop_slug) }}" style="color:var(--accent);margin-left:.3rem;">✕</a>
-  </div>
+{# Barre de catégories réutilisable #}
+{% macro filterbar(with_sort, tenant, categories, current_cat, search_query) %}
+<div class="filterbar" id="filterbar">
+  <nav class="cats" id="catsNav" aria-label="Filtrer par catégorie">
+    <a href="{{ url_for('shop.home', slug=tenant.shop_slug, q=search_query or '') }}#produits" class="cat-c {% if not current_cat %}on{% endif %}">Tout</a>
+    {% for c in categories %}
+    <a href="{{ url_for('shop.home', slug=tenant.shop_slug, cat=c.id, q=search_query or '') }}#produits"
+       class="cat-c {% if current_cat == c.id %}on{% endif %}" data-cat="{{ c.id }}" data-nom="{{ c.nom }}">{{ c.nom }}</a>
+    {% endfor %}
+  </nav>
+  {% if with_sort %}
+  <label class="sort">
+    <span>Trier</span>
+    <select id="sortSel" aria-label="Trier les produits">
+      <option value="">Par défaut</option>
+      <option value="asc">Prix croissant</option>
+      <option value="desc">Prix décroissant</option>
+      <option value="az">Nom A → Z</option>
+    </select>
+  </label>
   {% endif %}
 </div>
+{% endmacro %}
 
-<div class="cats">
-  <a href="{{ url_for('shop.home', slug=tenant.shop_slug, q=search_query or '') }}" class="cat-c {% if not current_cat %}on{% endif %}">Tout</a>
-  {% for c in categories %}
-  <a href="{{ url_for('shop.home', slug=tenant.shop_slug, cat=c.id, q=search_query or '') }}" class="cat-c {% if current_cat == c.id %}on{% endif %}">{{ c.icone }} {{ c.nom }}</a>
-  {% endfor %}
+<!-- ══ Recherche tout en haut ══ -->
+<div class="search-top">
+  <div class="search-float">
+    <form method="GET" action="{{ url_for('shop.home', slug=tenant.shop_slug) }}">
+      {% if current_cat %}<input type="hidden" name="cat" value="{{ current_cat }}">{% endif %}
+      <div class="search-box">
+        <span class="search-ico">🔍</span>
+        <input type="text" name="q" placeholder="Rechercher un produit…" value="{{ search_query or '' }}" autocomplete="off" aria-label="Rechercher un produit">
+        <button type="submit" class="search-btn">Rechercher</button>
+      </div>
+    </form>
+    {% if search_query %}
+    <div class="search-info">
+      <strong>{{ products|length }}</strong> résultat(s) pour « {{ search_query }} »
+      <a href="{{ url_for('shop.home', slug=tenant.shop_slug) }}" style="color:var(--accent);margin-left:.3rem;" aria-label="Effacer la recherche">✕</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if not search_query and not current_cat %}
+<section class="hero" aria-label="Bannière">
+  <div class="panel {% if not imgs %}no-img{% endif %}" {% if imgs %}style="background-image:url('{{ imgs[0].image_url }}')"{% endif %}>
+    <div class="panel-in">
+      <h1>{{ tenant.nom_boutique or tenant.activite }}</h1>
+      <p>{{ tenant.description or ('Découvrez notre carte et commandez en quelques clics.' if is_resto else 'Parcourez nos produits et commandez simplement.') }}</p>
+      <a href="#categories" class="pill">{% if is_resto %}Voir la carte{% else %}Voir la collection{% endif %} ›</a>
+    </div>
+  </div>
+  <div class="hero-side">
+    <div class="panel {% if imgs|length < 2 %}no-img{% endif %}" {% if imgs|length > 1 %}style="background-image:url('{{ imgs[1].image_url }}')"{% endif %}>
+      <div class="panel-in">
+        <h2>{% if is_resto %}Nos plats du moment{% else %}Nouveautés{% endif %}</h2>
+        <p>{{ products|length }} article(s) disponibles</p>
+        <a href="#categories" class="pill">Découvrir ›</a>
+      </div>
+    </div>
+    <div class="panel {% if imgs|length < 3 %}no-img{% endif %}" {% if imgs|length > 2 %}style="background-image:url('{{ imgs[2].image_url }}')"{% endif %}>
+      <div class="panel-in">
+        <h2>Vos favoris</h2>
+        <p>Cliquez sur le cœur pour retrouver vos coups de cœur.</p>
+        <a href="#categories" class="pill">Parcourir ›</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if search_query or current_cat %}
+<a href="{{ url_for('shop.home', slug=tenant.shop_slug) }}" class="back">← Toutes les catégories</a>
+
+<!-- Noms de catégories juste au-dessus des produits -->
+{{ filterbar(true, tenant, categories, current_cat, search_query) }}
+
+<div class="sec-head" id="produits">
+  <h2>{% if search_query %}Résultats{% else %}{% for c in categories if c.id == current_cat %}{{ c.nom }}{% endfor %}{% endif %}</h2>
+  <span>{{ products|length }} article(s)</span>
 </div>
 
 {% if products %}
 <div class="pgrid">
   {% for p in products %}
-  <div class="pc">
+  {% set stock = 99 if is_resto else p.total_stock_entrepot %}
+  <article class="pc {% if stock <= 0 %}is-out{% endif %}" data-price="{{ (p.prix_vente_ttc or 0)|int }}" data-name="{{ p.designation|lower }}" data-idx="{{ loop.index0 }}">
+    {% if stock <= 0 %}<span class="pc-badge">Rupture</span>
+    {% elif stock <= 3 %}<span class="pc-badge low">Dernières pièces</span>{% endif %}
+    <form method="POST" action="{{ url_for('shop.toggle_favorite', slug=tenant.shop_slug, pid=p.id) }}" style="margin:0;">
+      <button type="submit" class="hrt {% if p.id in my_favs %}on{% endif %}" aria-label="Ajouter aux favoris">{% if p.id in my_favs %}❤️{% else %}🤍{% endif %}</button>
+    </form>
     <a href="{{ url_for('shop.product_detail', slug=tenant.shop_slug, pid=p.id) }}">
       <div class="pc-img-wrap">
         {% if p.image_url %}<img src="{{ p.image_url }}" class="pc-img" alt="{{ p.designation }}" loading="lazy">
-        {% else %}<div class="pc-ph">📦</div>{% endif %}
+        {% else %}<div class="pc-ph" aria-hidden="true"></div>{% endif %}
+        <span class="quick">Aperçu rapide</span>
       </div>
-    </a>
-    <form method="POST" action="{{ url_for('shop.toggle_favorite', slug=tenant.shop_slug, pid=p.id) }}" style="margin:0;">
-      <button type="submit" class="hrt {% if p.id in my_favs %}on{% endif %}">{% if p.id in my_favs %}❤️{% else %}🤍{% endif %}</button>
-    </form>
-    <a href="{{ url_for('shop.product_detail', slug=tenant.shop_slug, pid=p.id) }}">
       <div class="pc-body">
+        {% if p.category %}<div class="pc-cat">{{ p.category.nom }}</div>{% endif %}
         <div class="pc-name">{{ p.designation }}</div>
-        <div class="pc-price">{{ (p.prix_vente_ttc or 0)|int }} FCFA</div>
-        {% if p.category %}<div class="pc-cat">{{ p.category.icone }} {{ p.category.nom }}</div>{% endif %}
-        {% if (tenant.shop_mode or 'boutique') == 'restaurant' %}
+        <div class="pc-price">{{ (p.prix_vente_ttc or 0)|int }} <small>FCFA</small></div>
+        {% if is_resto %}
         <div class="pc-stock ok"><span class="dot ok"></span> Disponible</div>
         {% else %}
-        {% set stock = p.total_stock_entrepot %}
         <div class="pc-stock {% if stock > 3 %}ok{% elif stock > 0 %}low{% else %}out{% endif %}">
           <span class="dot {% if stock > 3 %}ok{% elif stock > 0 %}low{% else %}out{% endif %}"></span>
-          {% if stock > 3 %}En stock{% elif stock > 0 %}Limité{% else %}Rupture{% endif %}
+          {% if stock > 3 %}En stock{% elif stock > 0 %}Stock limité{% else %}Rupture{% endif %}
         </div>
         {% endif %}
       </div>
     </a>
-  </div>
+  </article>
   {% endfor %}
 </div>
+
+{% if not search_query and not current_cat and imgs %}
+<section class="band" style="background-image:url('{{ imgs[-1].image_url }}')">
+  <h2>{% if is_resto %}Faim ? Commandez maintenant{% else %}Toute la collection{% endif %}</h2>
+  <p>Ajoutez vos favoris et passez commande en quelques clics.</p>
+  <a href="#categories" class="pill">Voir les produits ›</a>
+</section>
+{% endif %}
 {% else %}
 <div class="empty">
   <div class="empty-ico">🏪</div>
   {% if search_query %}
-  <div>Aucun résultat pour « <strong>{{ search_query }}</strong> »</div>
-  <a href="{{ url_for('shop.home', slug=tenant.shop_slug) }}" style="color:var(--accent);font-weight:600;margin-top:.5rem;display:inline-block;">← Retour</a>
-  {% else %}<div>Aucun produit disponible.</div>{% endif %}
+  <div>Aucun résultat pour « <strong>{{ search_query }}</strong> ». Essayez un autre mot.</div>
+  <a href="{{ url_for('shop.home', slug=tenant.shop_slug) }}" style="color:var(--accent);font-weight:600;margin-top:.5rem;display:inline-block;">← Voir tous les produits</a>
+  {% else %}<div>Aucun produit dans cette catégorie pour le moment.</div>{% endif %}
 </div>
 {% endif %}
 
-<!-- Cookie Banner -->
-<div class="cookie-banner" id="cookieBanner">
-  <div class="cookie-txt">
-    🍪 Nous utilisons des cookies pour améliorer votre expérience de navigation, mémoriser votre panier et vos préférences.
-    En continuant, vous acceptez notre utilisation des cookies.
+{% else %}
+<!-- Noms de catégories juste au-dessus des cartes -->
+{{ filterbar(false, tenant, categories, current_cat, search_query) }}
+
+<section id="categories" class="wrap-sec">
+  <div class="sec-head">
+    <h2>{% if is_resto %}Choisissez une catégorie{% else %}Nos catégories{% endif %}</h2>
+    <span>{{ categories|length }} catégorie(s)</span>
   </div>
-  <div class="cookie-btns">
-    <button class="cookie-refuse" onclick="refuseCookies()">Refuser</button>
-    <button class="cookie-accept" onclick="acceptCookies()">✓ Accepter</button>
+  {% if categories %}
+  <div class="cgrid">
+    {% for c in categories %}
+    {% set in_cat = products|selectattr('category')|selectattr('category.id','equalto',c.id)|list %}
+    {% set cimg = in_cat|selectattr('image_url')|list %}
+    <a class="ccard" href="{{ url_for('shop.home', slug=tenant.shop_slug, cat=c.id) }}#produits" {% if c.image_url %}style="background-image:url('{{ c.image_url }}')"{% elif cimg %}style="background-image:url('{{ cimg[0].image_url }}')"{% endif %}>
+      <div>
+        <b>{{ c.nom }}</b>
+        <span>{{ in_cat|length }} article(s)</span>
+        <em>Voir les produits ›</em>
+      </div>
+    </a>
+    {% endfor %}
   </div>
+  {% else %}
+  <div class="empty"><div class="empty-ico">🏪</div><div>Aucune catégorie disponible.</div></div>
+  {% endif %}
+</section>
+{% endif %}
+
+<!-- Panneau flottant d'aperçu (rempli par le JS) -->
+<div class="fly" id="fly" role="region" aria-label="Aperçu de la catégorie"></div>
+<div id="flyData" hidden>
+  {% for c in categories %}
+  {% set items = pool|selectattr('category')|selectattr('category.id','equalto',c.id)|list %}
+  <div data-cat="{{ c.id }}">
+    {% for p in items[:6] %}
+    <a href="{{ url_for('shop.product_detail', slug=tenant.shop_slug, pid=p.id) }}">
+      {% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.designation }}" loading="lazy">{% else %}<span class="fly-ph"></span>{% endif %}
+      {{ p.designation }}<br><small>{{ (p.prix_vente_ttc or 0)|int }} FCFA</small>
+    </a>
+    {% endfor %}
+    <i data-total="{{ items|length }}"></i>
+  </div>
+  {% endfor %}
 </div>
 
+<div class="cookie-banner" id="cookieBanner" role="dialog" aria-label="Cookies">
+  <div class="cookie-txt">🍪 Nous utilisons des cookies pour mémoriser votre panier et vos préférences. En continuant, vous acceptez leur utilisation.</div>
+  <div class="cookie-btns">
+    <button class="cookie-refuse" onclick="refuseCookies()">Refuser</button>
+    <button class="cookie-accept" onclick="acceptCookies()">Accepter</button>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -194,28 +339,76 @@
 function openMobileMenu(){document.getElementById('mobileMenu').classList.add('open');document.body.style.overflow='hidden';}
 function closeMobileMenu(){document.getElementById('mobileMenu').classList.remove('open');document.body.style.overflow='';}
 
-// ── Cookie consent ─────────────────────────────────────────────────────────
+// Tri instantané des produits affichés
+(function() {
+  var sel = document.getElementById('sortSel'), grid = document.querySelector('.pgrid');
+  if (!sel || !grid) return;
+  sel.addEventListener('change', function() {
+    var cards = Array.prototype.slice.call(grid.children), v = sel.value;
+    cards.sort(function(a, b) {
+      if (v === 'asc') return a.dataset.price - b.dataset.price;
+      if (v === 'desc') return b.dataset.price - a.dataset.price;
+      if (v === 'az') return a.dataset.name.localeCompare(b.dataset.name);
+      return a.dataset.idx - b.dataset.idx;
+    });
+    cards.forEach(function(c) { grid.appendChild(c); });
+  });
+})();
+
+// Molette = défilement horizontal des catégories + aperçu au survol
+(function () {
+  var nav = document.getElementById('catsNav'), fly = document.getElementById('fly'),
+      bar = document.getElementById('filterbar'), data = document.getElementById('flyData');
+  if (!nav || !fly || !bar || !data) return;
+
+  nav.addEventListener('wheel', function (e) {
+    if (nav.scrollWidth <= nav.clientWidth) return;
+    e.preventDefault();
+    nav.scrollLeft += (Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX);
+    fly.classList.remove('show');
+  }, { passive: false });
+
+  var timer = null;
+  function hide() { timer = setTimeout(function () { fly.classList.remove('show'); }, 180); }
+  function keep() { clearTimeout(timer); }
+
+  function show(link) {
+    keep();
+    var src = data.querySelector('[data-cat="' + link.dataset.cat + '"]');
+    if (!src) return;
+    var anchors = src.querySelectorAll('a'), total = src.querySelector('i').dataset.total;
+    var html = '<div class="fly-head"><b></b><a href="' + link.getAttribute('href') + '">Voir tout (' + total + ') ›</a></div>';
+    html += anchors.length
+      ? '<div class="fly-grid">' + Array.prototype.map.call(anchors, function (a) { return a.outerHTML; }).join('') + '</div>'
+      : '<div class="fly-empty">Aucun produit dans cette catégorie.</div>';
+    fly.innerHTML = html;
+    fly.querySelector('b').textContent = link.dataset.nom;
+    var r = link.getBoundingClientRect(), w = Math.min(540, window.innerWidth - 20);
+    fly.style.top = bar.getBoundingClientRect().bottom + 'px';
+    fly.style.left = Math.max(10, Math.min(r.left, window.innerWidth - w - 10)) + 'px';
+    fly.classList.add('show');
+  }
+
+  nav.querySelectorAll('.cat-c[data-cat]').forEach(function (l) {
+    l.addEventListener('mouseenter', function () { show(l); });
+    l.addEventListener('focus', function () { show(l); });
+    l.addEventListener('mouseleave', hide);
+  });
+  fly.addEventListener('mouseenter', keep);
+  fly.addEventListener('mouseleave', hide);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fly.classList.remove('show'); });
+  window.addEventListener('scroll', function () { fly.classList.remove('show'); }, { passive: true });
+})();
+
+// Cookies
 var COOKIE_KEY = 'cookie_consent_{{ tenant.shop_slug }}';
 var banner = document.getElementById('cookieBanner');
-
-function getCookieConsent() {
-  return localStorage.getItem(COOKIE_KEY);
-}
-function acceptCookies() {
-  localStorage.setItem(COOKIE_KEY, 'accepted');
-  banner.classList.remove('show');
-}
-function refuseCookies() {
-  localStorage.setItem(COOKIE_KEY, 'refused');
-  banner.classList.remove('show');
-}
-
-// Afficher le bandeau si pas encore de choix
+function getCookieConsent() { try { return localStorage.getItem(COOKIE_KEY); } catch(e) { return null; } }
+function setConsent(v) { try { localStorage.setItem(COOKIE_KEY, v); } catch(e) {} banner.classList.remove('show'); }
+function acceptCookies() { setConsent('accepted'); }
+function refuseCookies() { setConsent('refused'); }
 window.addEventListener('load', function() {
-  if (!getCookieConsent()) {
-    setTimeout(function() { banner.classList.add('show'); }, 800);
-  }
+  if (!getCookieConsent()) { setTimeout(function() { banner.classList.add('show'); }, 800); }
 });
 </script>
 {% endblock %}
-
