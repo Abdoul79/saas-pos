@@ -126,14 +126,43 @@
   }
   @media(max-width:768px) {
     .nav-links{display:none}.mobile-toggle{display:block}
+    main { padding:.7rem; overflow-x:hidden; }
+    .search-top { padding:.5rem 0; margin-bottom:.7rem; }
     .search-btn { display:none; }
-    .pgrid { grid-template-columns:repeat(2,1fr);gap:1rem .7rem; }
+    .search-box input { padding:.7rem .5rem; font-size:16px; }
+
+    /* Produits : 2 colonnes qui ne débordent jamais */
+    .pgrid { grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem .6rem; }
+    .pc { min-width:0; }
+    .pc-body { padding:.5rem .1rem 0; }
+    .pc-name { font-size:.8rem;min-height:2.6em;overflow-wrap:anywhere; }
+    .pc-cat { font-size:.68rem; }
+    .pc-price { font-size:.95rem; }
+    .pc-stock { font-size:.68rem; }
+    .pc-badge { top:6px;left:6px;font-size:.62rem;padding:.2rem .5rem; }
+    .hrt { top:6px;right:6px;width:32px;height:32px;font-size:.9rem; }
     .quick { display:none; }
+
+    /* Catégories */
+    .cgrid { grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem; }
+    .ccard { min-height:170px;padding:.9rem; }
+    .ccard b { font-size:1rem; }
+
+    /* Barre de filtres : catégories sur une ligne, tri dessous */
+    .filterbar { flex-wrap:wrap;gap:.4rem;top:3.4rem;padding:.5rem 0; }
+    .cats { flex:1 1 100%;-webkit-overflow-scrolling:touch;cursor:auto; }
+    .sort { margin-left:auto; }
+
+    .sec-head h2 { font-size:1.15rem; }
+    .band { padding:2rem 1.2rem; }
+    .band h2 { font-size:1.4rem; }
     .tiles { grid-template-columns:repeat(2,1fr); }
     .cookie-btns { width:100%;justify-content:flex-end; }
     .fly { display:none !important; }
-    .filterbar { top:3.6rem; }
-    main { padding:.7rem; }
+  }
+  @media(max-width:360px) {
+    .pgrid { gap:.9rem .45rem; }
+    .pc-name { font-size:.76rem; }
   }
   @media(prefers-reduced-motion:reduce) { .pc-img,.quick,.tile,.hrt.on { transition:none;animation:none; } }
 </style>
